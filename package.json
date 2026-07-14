@@ -1,0 +1,11 @@
+{
+  "name": "csat-predictor-workflow",
+  "version": "1.0.0",
+  "type": "module",
+  "dependencies": {
+    "@temporalio/client": "^1.9.0",
+    "@temporalio/worker": "^1.9.0",
+    "axios": "^1.6.8",
+    "openai": "^4.38.2"
+  }
+}
