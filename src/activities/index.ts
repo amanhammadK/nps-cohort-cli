@@ -1,22 +1,28 @@
-import axios from 'axios';
-import OpenAI from 'openai';
+import { llm, configured } from "./llm.js";
 
-const openai = new OpenAI();
-
-export async function fetchLiveNews(): Promise<string> {
-    const res = await axios.get('https://hacker-news.firebaseio.com/v0/topstories.json');
-    return `Fetched ${res.data.length} news items.`;
+export async function loadFeedback(feedbacks: string): Promise<string[]> {
+  try {
+    const arr = JSON.parse(feedbacks);
+    if (!Array.isArray(arr)) throw new Error();
+    return arr.map(String);
+  } catch {
+    return feedbacks.split("\n").map((s) => s.trim()).filter(Boolean);
+  }
 }
 
-export async function generateInsights(data: string): Promise<string> {
-    const response = await openai.chat.completions.create({
-        model: 'gpt-4',
-        messages: [{ role: 'user', content: `Analyze this data: ${data}` }]
-    });
-    return response.choices[0].message.content || 'No insights generated.';
+export async function scoreSentiment(text: string): Promise<number> {
+  if (!configured()) return text.toLowerCase().includes("great") || text.toLowerCase().includes("love") ? 5 : 2;
+  const out = await llm(
+    `Rate satisfaction 1-5 for this feedback. Reply with a single integer.\nFeedback: ${text}`,
+    "You are a CX analyst. Output only a number 1-5."
+  );
+  const m = out.match(/\d/);
+  return m ? parseInt(m[0], 10) : 3;
 }
 
-export async function sendWebhookReport(insights: string): Promise<boolean> {
-    console.log('Webhook dispatched with deep insights!');
-    return true;
+export async function aggregate(scores: number[], scale = 5): Promise<{ predictedCsat: number; count: number; distribution: Record<number, number> }> {
+  const dist: Record<number, number> = {};
+  for (const s of scores) dist[s] = (dist[s] || 0) + 1;
+  const avg = scores.reduce((a, b) => a + b, 0) / (scores.length || 1);
+  return { predictedCsat: Math.round((avg / scale) * 100) / 100, count: scores.length, distribution: dist };
 }
