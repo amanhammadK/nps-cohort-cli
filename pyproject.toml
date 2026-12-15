@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nps-cohort-cli"
+version = "0.1.0"
+description = "Deterministic NPS and CSAT cohort analyzer computing Net Promoter Score, Wilson confidence intervals, period deltas, and segment driver attribution"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [
+    {name = "Aman Hammad", email = "amanhammadk@gmail.com"},
+]
+keywords = ["nps", "csat", "cohorts", "analytics", "statistics", "csv", "cli"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Mathematics",
+    "Topic :: Utilities",
+]
+
+[project.urls]
+Homepage = "https://github.com/amanhammadK/nps-cohort-cli"
+Repository = "https://github.com/amanhammadK/nps-cohort-cli"
+Issues = "https://github.com/amanhammadK/nps-cohort-cli/issues"
+
+[project.scripts]
+nps-cohort = "nps_cohort.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
